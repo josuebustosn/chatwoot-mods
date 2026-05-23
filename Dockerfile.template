@@ -1,0 +1,47 @@
+# =============================================================================
+# Dockerfile template de chatwoot-mods
+#
+# Construye una imagen Chatwoot custom con los mods seleccionados aplicados
+# sobre una imagen oficial de Chatwoot upstream.
+#
+# Build args:
+#   - CHATWOOT_VERSION: ej. v4.12.0 (debe coincidir con un tag oficial Chatwoot)
+#   - ENABLED_MODS:     lista separada por comas, ej. "audio-ptt-voice,link-previews"
+#
+# Usar vía build.sh para una CLI más amigable, o directo con:
+#   docker build \
+#     --build-arg CHATWOOT_VERSION=v4.12.0 \
+#     --build-arg ENABLED_MODS=audio-ptt-voice,link-previews \
+#     -t miempresa/chatwoot-modded:custom \
+#     -f Dockerfile.template .
+# =============================================================================
+
+ARG CHATWOOT_VERSION=v4.12.0
+ARG BASE_IMAGE=chatwoot/chatwoot
+FROM ${BASE_IMAGE}:${CHATWOOT_VERSION}
+
+ARG ENABLED_MODS=""
+ENV CHATWOOT_MODS_ENABLED=${ENABLED_MODS}
+
+# Switch a root para la instalación (la imagen oficial corre como usuario `chatwoot`)
+USER root
+
+# Copia los mods y scripts instaladores dentro de la imagen
+COPY mods/    /opt/chatwoot-mods/mods/
+COPY scripts/ /opt/chatwoot-mods/scripts/
+
+# Aplica los mods seleccionados:
+#   1. Corre el Dockerfile.snippet de cada mod (deps del sistema como ffmpeg)
+#   2. Instala los initializers Rails (monkey patches)
+#   3. Instala clases Ruby autoload-ables (Sidekiq jobs, etc.)
+#   4. Aplica overlays frontend (archivos Vue/JS)
+#   5. Mergea adiciones de locales (deep merge JSON)
+# Luego recompila assets Vue si algún overlay frontend fue aplicado.
+RUN bash /opt/chatwoot-mods/scripts/install-mods.sh \
+ && bash /opt/chatwoot-mods/scripts/recompile-if-needed.sh \
+ && rm -rf /tmp/chatwoot-mods-state
+
+# Restaurar el usuario runtime que espera Chatwoot
+USER chatwoot
+
+# Hereda ENTRYPOINT, CMD, EXPOSE, HEALTHCHECK de upstream — no override

@@ -1,0 +1,79 @@
+# =============================================================================
+# CI básico: valida que cada mod buildee limpio sobre la imagen Chatwoot oficial
+#
+# Por cada mod, hace un build standalone con esa única mod activada.
+# No corre el container (smoke test = build success solo). Smoke runtime test
+# requeriría un Chatwoot configurado completo, fuera del scope de CI.
+# =============================================================================
+
+name: Build mods
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-single-mod:
+    name: Build single mod (${{ matrix.mod }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod:
+          - read-receipts
+          - typing-indicator
+          - audio-ptt-voice
+          - link-previews
+          - campaign-attribution
+        chatwoot_version: [v4.12.0]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build mod ${{ matrix.mod }} on Chatwoot ${{ matrix.chatwoot_version }}
+        run: |
+          chmod +x build.sh
+          ./build.sh \
+            --chatwoot-version ${{ matrix.chatwoot_version }} \
+            --mods ${{ matrix.mod }} \
+            --image-name chatwoot-mods-ci:${{ matrix.mod }}
+
+      - name: Smoke check — initializer está presente
+        run: |
+          slug=$(echo "${{ matrix.mod }}" | tr '-' '_')
+          docker run --rm --entrypoint='' chatwoot-mods-ci:${{ matrix.mod }} \
+            ls /app/config/initializers/chatwoot_mods/${slug}.rb
+
+  build-full-stack:
+    name: Build full stack (los 5 mods juntos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build con los 5 mods
+        run: |
+          chmod +x build.sh
+          ./build.sh \
+            --chatwoot-version v4.12.0 \
+            --mods read-receipts,typing-indicator,audio-ptt-voice,link-previews,campaign-attribution \
+            --image-name chatwoot-mods-ci:full
+
+      - name: Smoke check — todos los initializers presentes
+        run: |
+          for mod in read_receipts typing_indicator audio_ptt_voice link_previews campaign_attribution; do
+            docker run --rm --entrypoint='' chatwoot-mods-ci:full \
+              ls /app/config/initializers/chatwoot_mods/${mod}.rb
+          done
+
+      - name: Smoke check — ffmpeg presente (requerido por audio-ptt-voice)
+        run: |
+          docker run --rm --entrypoint='' chatwoot-mods-ci:full \
+            ffmpeg -version | head -1

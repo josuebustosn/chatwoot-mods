@@ -1,0 +1,35 @@
+# Compatibilidad: campaign-attribution × versiones Chatwoot
+
+chatwoot_versions:
+  - version: v4.12.0
+    status: tested
+    notes: "Backend + frontend overlays verificados en producción Trawi desde 2026-03-24"
+  - version: v4.11.x
+    status: expected
+    notes: "ContactPanel.vue y Text/Index.vue tuvieron cambios menores entre v4.10 y v4.12 — re-test recomendado"
+  - version: v4.10.x
+    status: untested
+
+depends_on: []
+conflicts_with: []
+
+system_deps: []
+
+requires_sidekiq_same_image: false  # webhook processing puede correr en web
+
+frontend_overlay_files:
+  - app/javascript/dashboard/components-next/message/bubbles/WhatsAppReferral.vue
+  - app/javascript/dashboard/components-next/message/bubbles/Text/Index.vue
+  - app/javascript/dashboard/routes/dashboard/conversation/ContactPanel.vue
+  - app/javascript/dashboard/components/Accordion/AccordionItem.vue
+  - app/javascript/dashboard/composables/useUISettings.js
+
+locales_modified:
+  - en/settings.json (COMPONENTS.WHATSAPP_REFERRAL.*)
+  - en/conversation.json (CONVERSATION_SIDEBAR.ACCORDION.WHATSAPP_REFERRAL)
+  - es/settings.json (idem traducido)
+  - es/conversation.json (idem traducido)
+  - pt_BR/settings.json (idem traducido)
+  - pt_BR/conversation.json (idem traducido)
+
+requires_recompile: true  # cualquier cambio Vue/locales requiere assets:precompile

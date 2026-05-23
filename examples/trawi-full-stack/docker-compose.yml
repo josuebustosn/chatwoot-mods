@@ -1,0 +1,92 @@
+# =============================================================================
+# Ejemplo: trawi-full-stack — Chatwoot + Sidekiq + Postgres + Redis con los
+# 5 mods de chatwoot-mods activados.
+#
+# Build de la imagen previo (desde el root del repo chatwoot-mods):
+#   ./build.sh \
+#     --chatwoot-version v4.12.0 \
+#     --mods read-receipts,typing-indicator,audio-ptt-voice,link-previews,campaign-attribution \
+#     --image-name chatwoot-trawi:v4.12.0-trawi
+# =============================================================================
+
+services:
+  chatwoot:
+    image: 'chatwoot-trawi:v4.12.0-trawi'
+    pull_policy: never  # OBLIGATORIO si la imagen es local (no pusheada a registry)
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - NODE_ENV=production
+      - RAILS_ENV=production
+      - INSTALLATION_ENV=docker
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      - FRONTEND_URL=https://chat.miempresa.com
+      - DEFAULT_LOCALE=es
+      - FORCE_SSL=true
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USERNAME=chatwoot
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DATABASE=chatwoot_production
+      - REDIS_URL=redis://redis:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - ACTIVE_STORAGE_SERVICE=local
+      - RAILS_LOG_TO_STDOUT=true
+    volumes:
+      - 'chatwoot_storage:/app/storage'
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/api']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  sidekiq:
+    image: 'chatwoot-trawi:v4.12.0-trawi'  # MISMA imagen que chatwoot — obligatorio
+    pull_policy: never
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - NODE_ENV=production
+      - RAILS_ENV=production
+      - INSTALLATION_ENV=docker
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      - FRONTEND_URL=https://chat.miempresa.com
+      - DEFAULT_LOCALE=es
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USERNAME=chatwoot
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DATABASE=chatwoot_production
+      - REDIS_URL=redis://redis:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - ACTIVE_STORAGE_SERVICE=local
+      - RAILS_LOG_TO_STDOUT=true
+    volumes:
+      - 'chatwoot_storage:/app/storage'
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+    labels:
+      - 'traefik.enable=false'  # Sidekiq no expone HTTP
+    restart: unless-stopped
+
+  postgres:
+    image: 'pgvector/pgvector:pg17'
+    environment:
+      - POSTGRES_USER=chatwoot
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=chatwoot_production
+    volumes:
+      - 'postgres_data:/var/lib/postgresql/data'
+    restart: unless-stopped
+
+  redis:
+    image: 'redis:alpine'
+    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD}']
+    volumes:
+      - 'redis_data:/data'
+    restart: unless-stopped
+
+volumes:
+  chatwoot_storage:
+  postgres_data:
+  redis_data:

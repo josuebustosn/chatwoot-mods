@@ -1,0 +1,16 @@
+# Compatibilidad: read-receipts × versiones Chatwoot
+
+chatwoot_versions:
+  - version: v4.12.0
+    status: tested
+    notes: "Verificado en producción Trawi desde 2026-03-23"
+  - version: v4.11.x
+    status: expected
+    notes: "Métodos update_last_seen y phone_id_path no cambiaron entre v4.10 y v4.12"
+  - version: v4.10.x
+    status: expected
+
+depends_on: []
+conflicts_with: []
+
+requires_sidekiq_same_image: true  # job se encola en :low, requiere clase presente

@@ -1,0 +1,21 @@
+# Compatibilidad: link-previews × versiones Chatwoot
+#
+# Estado: "tested" significa que se verificó en producción.
+#         "expected" significa que la firma del método upstream se mantuvo,
+#         pero no se hizo un smoke test explícito.
+#
+# Si una versión nueva de Chatwoot rompe este mod, abrir issue indicando
+# qué método y línea cambió.
+
+chatwoot_versions:
+  - version: v4.12.0
+    status: tested
+    notes: "Verificado en producción Trawi desde 2026-03-23 (~75 días, ~30k mensajes outbound)"
+  - version: v4.11.x
+    status: expected
+    notes: "El método send_text_message no cambió entre v4.10 y v4.12"
+  - version: v4.10.x
+    status: expected
+
+depends_on: []  # Sin dependencias de otros mods
+conflicts_with: []  # Sin conflictos conocidos

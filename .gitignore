@@ -1,0 +1,27 @@
+# Build artifacts
+build/
+dist/
+*.log
+
+# Local Docker
+docker-compose.local.yml
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test outputs
+test-results/
+coverage/
+
+# Backup files (build script generates these)
+*.bak
+*.backup

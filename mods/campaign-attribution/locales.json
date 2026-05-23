@@ -1,0 +1,65 @@
+{
+  "en": {
+    "settings": {
+      "COMPONENTS": {
+        "WHATSAPP_REFERRAL": {
+          "AD": "Ad",
+          "POST": "Post",
+          "VIEW": "View source",
+          "AD_ID": "Ad ID",
+          "CATALOG_ID": "Catalog ID",
+          "PRODUCT_ID": "Product ID"
+        }
+      }
+    },
+    "conversation": {
+      "CONVERSATION_SIDEBAR": {
+        "ACCORDION": {
+          "WHATSAPP_REFERRAL": "WhatsApp Referral"
+        }
+      }
+    }
+  },
+  "es": {
+    "settings": {
+      "COMPONENTS": {
+        "WHATSAPP_REFERRAL": {
+          "AD": "Anuncio",
+          "POST": "Publicación",
+          "VIEW": "Ver fuente",
+          "AD_ID": "ID del anuncio",
+          "CATALOG_ID": "ID del catálogo",
+          "PRODUCT_ID": "ID del producto"
+        }
+      }
+    },
+    "conversation": {
+      "CONVERSATION_SIDEBAR": {
+        "ACCORDION": {
+          "WHATSAPP_REFERRAL": "Referido de WhatsApp"
+        }
+      }
+    }
+  },
+  "pt_BR": {
+    "settings": {
+      "COMPONENTS": {
+        "WHATSAPP_REFERRAL": {
+          "AD": "Anúncio",
+          "POST": "Publicação",
+          "VIEW": "Ver fonte",
+          "AD_ID": "ID do anúncio",
+          "CATALOG_ID": "ID do catálogo",
+          "PRODUCT_ID": "ID do produto"
+        }
+      }
+    },
+    "conversation": {
+      "CONVERSATION_SIDEBAR": {
+        "ACCORDION": {
+          "WHATSAPP_REFERRAL": "Referido do WhatsApp"
+        }
+      }
+    }
+  }
+}
